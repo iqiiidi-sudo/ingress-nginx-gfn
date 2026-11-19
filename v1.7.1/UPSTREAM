@@ -2,3 +2,5 @@ TAG=controller-v1.7.1
 COMMIT=f48b03be54031491e78472bcf3aa026a81e1ffd3
 OFFICIAL=registry.k8s.io/ingress-nginx/controller@sha256:7f5af537d80289e0f500bfd9e4da4ef5f22bbcaca1d8da7016f0539608797442
 NGINX=1.21.6
+ROOTFS=91057c439cf07ffb62887b8a8bda66ce3cbe39ca
+NGINX_BASE=registry.k8s.io/ingress-nginx/nginx@sha256:3b650123c755392f8c0eb9a356b12716327106e624ab5f5b43bc25ab130978fb

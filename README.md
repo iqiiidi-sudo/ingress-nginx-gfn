@@ -1,6 +1,6 @@
 # ingress-nginx security backports
 
-Unofficial Linux amd64 builds for ingress-nginx controller v1.7.1, v1.9.5 and v1.13.2. Each build uses upstream controller binaries and rebuilds NGINX and its modules together from the corresponding upstream build tree. These backports do not make the retired ingress-nginx project supported again or address unrelated vulnerabilities.
+Unofficial Linux amd64 builds for ingress-nginx controller v1.7.1, v1.9.5 and v1.13.2. Each build uses upstream controller binaries and rebuilds NGINX and its modules together from the upstream build tree of the NGINX base image that the official controller image was built on. `UPSTREAM` in each version directory records that tree (`ROOTFS`) and base image (`NGINX_BASE`); for v1.7.1 and v1.9.5 it is older than the controller release tag. These backports do not make the retired ingress-nginx project supported again or address unrelated vulnerabilities.
 
 | Advisory | NGINX stable-1.30 fixes |
 | --- | --- |
