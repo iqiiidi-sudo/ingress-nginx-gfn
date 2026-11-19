@@ -1,0 +1,59 @@
+name: Build ingress-nginx
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v1.7.1, v1.9.5, v1.13.2]
+    env:
+      IMAGE_REPOSITORY: ghcr.io/${{ github.repository }}
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Builder without log clipping
+        run: |
+          docker buildx create --name gfn --driver docker-container \
+            --driver-opt env.BUILDKIT_STEP_LOG_MAX_SIZE=-1 \
+            --driver-opt env.BUILDKIT_STEP_LOG_MAX_SPEED=-1
+          docker buildx inspect --bootstrap gfn
+      - env:
+          BASE_BUILD_FLAGS: --builder gfn --load
+        run: bash tests/check-sources.sh && bash build.sh "$VERSION"
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: publish
+        run: |
+          set -euo pipefail
+          repository=${IMAGE_REPOSITORY,,}
+          docker push "$repository/nginx:$VERSION-gfn1"
+          image="$repository/controller"
+          docker push "$image:$VERSION-gfn1" | tee push.log
+          digest=$(awk '$2 == "digest:" {print $3}' push.log)
+          [[ $digest =~ ^sha256:[[:xdigit:]]{64}$ ]]
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "\`$image@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-name: ${{ steps.publish.outputs.image }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac
+      - env:
+          REF: ${{ steps.publish.outputs.image }}@${{ steps.publish.outputs.digest }}
+        run: cosign sign --yes "$REF"

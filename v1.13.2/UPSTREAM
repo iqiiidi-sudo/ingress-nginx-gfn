@@ -1,0 +1,4 @@
+TAG=controller-v1.13.2
+COMMIT=8f39a704d8a9b76a7167f2892d684ec3eb656c01
+OFFICIAL=registry.k8s.io/ingress-nginx/controller@sha256:cfcddeb96818021113c47ca3db866d083e80550444ed5f24fdc76f66911db270
+NGINX=1.27.1
