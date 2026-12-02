@@ -22,6 +22,12 @@ same() {
   fi
   printf 'ok %s\n' "$1"
 }
+owners() {
+  run "$1" -ec 'stat -c "%u:%g %a %n" /etc/nginx /etc/ingress-controller /etc/ingress-controller/ssl /etc/ingress-controller/auth /tmp/nginx /var/log/nginx'
+}
+same owners "$(owners "$official")" "$(owners "$candidate")"
+run "$candidate" -ec 'file=$(grep -a -o "/etc/[a-z/-]*opentelemetry.toml" /nginx-ingress-controller | head -n 1); test -n "$file"; touch "$file"; rm "$file"'
+printf 'ok controller writes %s\n' opentelemetry.toml
 same metadata "$(metadata "$official")" "$(metadata "$candidate")"
 actual_binaries=$(binaries "$candidate")
 same binaries "$(binaries "$official")" "$actual_binaries"
